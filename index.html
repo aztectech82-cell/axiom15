@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AXIOM 15 -- The 15-Sense Awakening App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #06000f;
+  --surface: #0e0520;
+  --card: #160930;
+  --border: #2d1a5e;
+  --purple: #7c3aed;
+  --blue: #2563eb;
+  --glow-p: #a78bfa;
+  --glow-b: #60a5fa;
+  --glow-bright: #c4b5fd;
+  --gold: #f59e0b;
+  --text: #f0e8ff;
+  --muted: #9d8ec4;
+  --green: #34d399;
+  --pink: #f472b6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Space Grotesk','Segoe UI',sans-serif;overflow-x:hidden}
+
+/* Ambient background */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 900px 500px at 20% 10%, rgba(124,58,237,.18), transparent 60%),
+    radial-gradient(ellipse 700px 400px at 80% 80%, rgba(37,99,235,.15), transparent 60%),
+    radial-gradient(ellipse 500px 300px at 50% 50%, rgba(167,139,250,.07), transparent 60%);
+}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(167,139,250,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(167,139,250,.025) 1px,transparent 1px);
+  background-size:60px 60px;
+}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:16px 28px;
+  background:rgba(6,0,15,.88);backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(124,58,237,.25);
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-text{font-size:1.2rem;font-weight:700;letter-spacing:.2em;font-family:'Space Mono',monospace}
+.logo-text em{color:var(--glow-p);font-style:normal}
+.logo-sub{font-size:.65rem;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;margin-top:-2px}
+.nav-center{display:flex;gap:4px}
+.nav-tab{padding:8px 18px;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:.8rem;font-weight:500;cursor:pointer;transition:.2s;font-family:inherit}
+.nav-tab:hover{color:var(--text);background:rgba(124,58,237,.1);border-color:rgba(124,58,237,.2)}
+.nav-tab.active{color:var(--glow-p);background:rgba(124,58,237,.14);border-color:rgba(167,139,250,.3)}
+.day-chip{font-size:.75rem;font-weight:700;padding:7px 16px;border-radius:999px;
+  background:linear-gradient(135deg,var(--purple),var(--blue));
+  color:#fff;letter-spacing:.06em;
+  box-shadow:0 0 20px rgba(124,58,237,.45);
+}
+
+/* SCREENS */
+main{padding-top:86px;min-height:100vh}
+.screen{display:none;max-width:1200px;margin:0 auto;padding:28px 24px}
+.screen.active{display:block}
+.screen.active>*{animation:fadeUp .3s ease both}
+
+/* HERO */
+.hero{
+  position:relative;overflow:hidden;
+  padding:36px 32px;border-radius:28px;
+  border:1px solid rgba(124,58,237,.35);
+  background:linear-gradient(135deg,rgba(124,58,237,.16),rgba(37,99,235,.1)),rgba(22,9,48,.9);
+  margin-bottom:24px;
+  box-shadow:0 0 60px rgba(124,58,237,.12),inset 0 1px 0 rgba(167,139,250,.15);
+}
+.hero-orb{position:absolute;width:300px;height:300px;right:-80px;top:-80px;border-radius:50%;
+  background:radial-gradient(circle,rgba(167,139,250,.2),transparent 65%);pointer-events:none}
+.hero-orb2{position:absolute;width:200px;height:200px;left:-60px;bottom:-60px;border-radius:50%;
+  background:radial-gradient(circle,rgba(96,165,250,.15),transparent 65%);pointer-events:none}
+.hero-eyebrow{font-size:.68rem;text-transform:uppercase;letter-spacing:.22em;color:var(--glow-p);margin-bottom:12px;font-family:'Space Mono',monospace}
+.hero-title{font-size:clamp(2rem,4.5vw,3.2rem);font-weight:700;line-height:1.02;margin-bottom:14px}
+.hero-title span{
+  background:linear-gradient(135deg,var(--glow-p),var(--glow-b));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-desc{color:var(--muted);line-height:1.65;font-size:.97rem;max-width:680px;margin-bottom:24px}
+
+/* THE MAIN MODE TOGGLE */
+.mode-toggle-section{margin-bottom:24px}
+.mode-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);margin-bottom:14px;font-family:'Space Mono',monospace}
+.mode-toggle-wrap{display:inline-flex;align-items:center;gap:0;
+  border-radius:999px;padding:4px;
+  background:rgba(22,9,48,.8);
+  border:1px solid rgba(124,58,237,.3);
+  box-shadow:0 0 30px rgba(124,58,237,.15);
+}
+.mode-btn{position:relative;padding:12px 28px;border-radius:999px;border:none;cursor:pointer;font-family:inherit;font-size:.88rem;font-weight:600;transition:.25s ease;letter-spacing:.04em}
+.mode-btn.science{
+  background:transparent;color:var(--muted);
+}
+.mode-btn.science.active{
+  background:linear-gradient(135deg,rgba(37,99,235,.8),rgba(96,165,250,.6));
+  color:#fff;
+  box-shadow:0 0 24px rgba(37,99,235,.5),0 4px 16px rgba(37,99,235,.3);
+}
+.mode-btn.spiritual{
+  background:transparent;color:var(--muted);
+}
+.mode-btn.spiritual.active{
+  background:linear-gradient(135deg,rgba(124,58,237,.85),rgba(167,139,250,.65));
+  color:#fff;
+  box-shadow:0 0 24px rgba(124,58,237,.5),0 4px 16px rgba(124,58,237,.3);
+}
+.mode-icon{margin-right:7px;font-size:1.05rem}
+.mode-desc-card{margin-top:14px;padding:14px 18px;border-radius:16px;border:1px solid rgba(124,58,237,.2);background:rgba(14,5,32,.7);color:var(--muted);font-size:.875rem;line-height:1.6;transition:.3s ease;max-width:680px}
+
+/* TIMER */
+.timer-section{display:grid;grid-template-columns:1fr 340px;gap:20px;margin-bottom:24px;align-items:start}
+.timer-card{
+  background:rgba(22,9,48,.9);border:1px solid rgba(124,58,237,.3);border-radius:24px;
+  padding:28px;text-align:center;
+  box-shadow:0 0 50px rgba(124,58,237,.1);
+}
+.timer-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.2em;color:var(--glow-p);margin-bottom:20px;font-family:'Space Mono',monospace}
+.timer-ring-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;margin-bottom:20px}
+.timer-ring-wrap svg{position:absolute;inset:0;width:100%;height:100%}
+.timer-circle-bg{stroke:rgba(124,58,237,.15)}
+.timer-circle-fill{stroke:url(#timerGrad);stroke-linecap:round;transition:stroke-dashoffset .5s ease;transform-origin:center;transform:rotate(-90deg)}
+.timer-inner{width:180px;height:180px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  background:radial-gradient(circle at 50%,rgba(124,58,237,.2),rgba(6,0,15,.8));
+  border:2px solid rgba(124,58,237,.25);
+  box-shadow:0 0 40px rgba(124,58,237,.2),inset 0 0 30px rgba(124,58,237,.07);
+}
+.timer-display{font-size:2.4rem;font-weight:700;color:var(--glow-p);font-family:'Space Mono',monospace;letter-spacing:.04em}
+.timer-phase{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-top:4px}
+.timer-controls{display:flex;justify-content:center;gap:12px;margin-top:16px}
+.timer-btn{padding:11px 24px;border-radius:12px;border:1px solid rgba(124,58,237,.3);background:rgba(124,58,237,.12);color:var(--glow-p);font-size:.86rem;font-weight:600;cursor:pointer;font-family:inherit;transition:.2s}
+.timer-btn:hover{background:rgba(124,58,237,.22);border-color:rgba(167,139,250,.4)}
+.timer-btn.start{background:linear-gradient(135deg,var(--purple),var(--blue));border:none;color:#fff;box-shadow:0 0 20px rgba(124,58,237,.4)}
+.timer-btn.start:hover{box-shadow:0 0 30px rgba(124,58,237,.6)}
+.phase-stack{background:rgba(22,9,48,.9);border:1px solid rgba(124,58,237,.2);border-radius:24px;padding:22px}
+.phase-title{font-size:.65rem;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);margin-bottom:14px;font-family:'Space Mono',monospace}
+.phase-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(45,26,94,.55)}
+.phase-item:last-child{border-bottom:none;padding-bottom:0}
+.phase-dot{width:10px;height:10px;border-radius:50%;background:rgba(124,58,237,.3);flex-shrink:0;transition:.3s}
+.phase-dot.active{background:var(--glow-p);box-shadow:0 0 10px var(--glow-p)}
+.phase-dot.done{background:var(--green)}
+.phase-copy strong{display:block;font-size:.86rem;color:var(--text);margin-bottom:2px}
+.phase-copy span{color:var(--muted);font-size:.76rem}
+.phase-mins{margin-left:auto;font-size:.76rem;color:var(--glow-p);font-family:'Space Mono',monospace;white-space:nowrap}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{
+  background:rgba(22,9,48,.88);border:1px solid rgba(45,26,94,.9);border-radius:20px;
+  padding:20px 18px;transition:.2s ease;
+}
+.stat-card:hover{border-color:rgba(124,58,237,.3);transform:translateY(-2px);box-shadow:0 8px 30px rgba(124,58,237,.1)}
+.stat-lbl{font-size:.65rem;text-transform:uppercase;letter-spacing:.16em;color:var(--muted);margin-bottom:10px;font-family:'Space Mono',monospace}
+.stat-val{font-size:1.5rem;font-weight:700;margin-bottom:4px;color:var(--glow-p)}
+.stat-sub{color:var(--muted);font-size:.78rem;line-height:1.4}
+
+/* 15 SENSES GRID */
+.senses-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.section-title{font-size:.68rem;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-family:'Space Mono',monospace}
+.senses-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
+.sense-card{
+  background:rgba(22,9,48,.85);border:1px solid rgba(45,26,94,.9);border-radius:18px;
+  padding:16px 14px;cursor:pointer;transition:.22s ease;position:relative;overflow:hidden;
+}
+.sense-card::before{content:'';position:absolute;inset:0;border-radius:inherit;
+  background:radial-gradient(circle at top right,rgba(124,58,237,.12),transparent 60%);
+  opacity:0;transition:.22s}
+.sense-card:hover::before,.sense-card.lit::before{opacity:1}
+.sense-card:hover,.sense-card.lit{border-color:rgba(124,58,237,.4);transform:translateY(-2px);
+  box-shadow:0 6px 24px rgba(124,58,237,.12)}
+.sense-card.lit{background:rgba(124,58,237,.12)}
+.sense-num{font-size:.6rem;font-family:'Space Mono',monospace;color:var(--muted);margin-bottom:6px}
+.sense-icon{font-size:1.4rem;margin-bottom:7px;display:block}
+.sense-name{font-size:.82rem;font-weight:700;margin-bottom:4px}
+.sense-science{font-size:.7rem;color:var(--glow-b);line-height:1.35;margin-bottom:4px}
+.sense-spirit{font-size:.7rem;color:var(--glow-p);line-height:1.35;display:none}
+.sense-bar{height:3px;border-radius:999px;background:rgba(45,26,94,.9);margin-top:10px;overflow:hidden}
+.sense-fill{height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--purple),var(--glow-b));width:0%;transition:width .4s ease}
+.cat-badge{display:inline-block;padding:3px 7px;border-radius:999px;font-size:.58rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+.cat-core{background:rgba(245,158,11,.12);color:var(--gold)}
+.cat-neural{background:rgba(96,165,250,.12);color:var(--glow-b)}
+.cat-meta{background:rgba(167,139,250,.12);color:var(--glow-p)}
+
+/* BOTTOM PANELS */
+.bottom-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+.panel{background:rgba(22,9,48,.88);border:1px solid rgba(45,26,94,.88);border-radius:22px;padding:22px}
+.panel-title{font-size:.65rem;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);margin-bottom:16px;font-family:'Space Mono',monospace}
+.ritual-row{display:flex;flex-direction:column;gap:10px}
+.ritual-item{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 16px;border-radius:16px;border:1px solid rgba(45,26,94,.88);
+  background:rgba(14,5,32,.6);cursor:pointer;transition:.2s;
+}
+.ritual-item:hover{border-color:rgba(124,58,237,.3);background:rgba(124,58,237,.07)}
+.ritual-item.done{border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.06)}
+.ritual-icon{font-size:1.3rem;flex-shrink:0}
+.ritual-info strong{display:block;font-size:.88rem;margin-bottom:2px}
+.ritual-info span{color:var(--muted);font-size:.76rem}
+.ritual-check{margin-left:auto;width:24px;height:24px;border-radius:50%;border:2px solid rgba(124,58,237,.3);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.2s;font-size:.65rem}
+.ritual-item.done .ritual-check{background:var(--green);border-color:var(--green);color:#0a2410}
+.progress-row{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:18px}
+.prog-dot{aspect-ratio:1;border-radius:10px;background:rgba(45,26,94,.7);display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--muted);border:1px solid transparent}
+.prog-dot.done{background:rgba(124,58,237,.25);color:var(--glow-p);border-color:rgba(124,58,237,.3)}
+.prog-dot.today{border-color:rgba(245,158,11,.6);box-shadow:0 0 8px rgba(245,158,11,.2)}
+.week-label{font-size:.68rem;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between}
+.cta-section{
+  padding:28px;border-radius:24px;text-align:center;
+  background:linear-gradient(135deg,rgba(124,58,237,.2),rgba(37,99,235,.15)),rgba(22,9,48,.9);
+  border:1px solid rgba(124,58,237,.3);
+  box-shadow:0 0 50px rgba(124,58,237,.1);
+  margin-bottom:24px;
+}
+.cta-title{font-size:1.5rem;font-weight:700;margin-bottom:8px}
+.cta-title span{background:linear-gradient(135deg,var(--glow-p),var(--glow-b));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.cta-desc{color:var(--muted);margin-bottom:24px;font-size:.92rem;line-height:1.6}
+.cta-buttons{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn-primary{padding:14px 32px;border-radius:14px;border:none;cursor:pointer;font-family:inherit;font-size:.92rem;font-weight:700;
+  background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;
+  box-shadow:0 0 26px rgba(124,58,237,.4);transition:.2s}
+.btn-primary:hover{box-shadow:0 0 40px rgba(124,58,237,.6);transform:translateY(-1px)}
+.btn-outline{padding:14px 32px;border-radius:14px;border:1px solid rgba(124,58,237,.35);background:transparent;cursor:pointer;font-family:inherit;font-size:.92rem;font-weight:600;color:var(--glow-p);transition:.2s}
+.btn-outline:hover{background:rgba(124,58,237,.1);border-color:rgba(167,139,250,.5)}
+
+/* ABOUT SCREEN */
+.about-hero{padding:40px 32px;border-radius:28px;text-align:center;
+  background:linear-gradient(135deg,rgba(124,58,237,.18),rgba(37,99,235,.12)),rgba(22,9,48,.9);
+  border:1px solid rgba(124,58,237,.3);margin-bottom:24px;
+  box-shadow:0 0 80px rgba(124,58,237,.1);
+}
+.about-hero h1{font-size:clamp(1.8rem,4vw,2.8rem);margin-bottom:12px}
+.about-hero h1 span{background:linear-gradient(135deg,var(--glow-p),var(--glow-b));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.about-hero p{color:var(--muted);max-width:600px;margin:0 auto 20px;line-height:1.65}
+.about-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:24px}
+.about-card{padding:22px;border-radius:20px;border:1px solid rgba(45,26,94,.88);background:rgba(22,9,48,.88)}
+.about-card h3{font-size:1rem;margin-bottom:8px}
+.about-card h3 .ic{margin-right:8px;font-size:1.15rem}
+.about-card p{color:var(--muted);font-size:.84rem;line-height:1.6}
+.revenue-strong{color:var(--text)}
+.trademark-badge{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:999px;
+  background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);color:var(--gold);font-size:.82rem;font-weight:600;margin-bottom:20px}
+.pill-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.pill{padding:7px 14px;border-radius:999px;border:1px solid rgba(124,58,237,.25);background:rgba(124,58,237,.1);color:var(--glow-p);font-size:.76rem}
+
+/* SENSES FULL SCREEN */
+.senses-detail{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.sense-detail-card{padding:20px;border-radius:20px;border:1px solid rgba(45,26,94,.88);background:rgba(22,9,48,.88);cursor:pointer;transition:.22s}
+.sense-detail-card:hover{border-color:rgba(124,58,237,.35);transform:translateY(-2px)}
+.sense-detail-card.activated{border-color:rgba(124,58,237,.5);background:rgba(124,58,237,.1)}
+.sdc-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.sdc-num{font-size:.62rem;font-family:'Space Mono',monospace;color:var(--muted);width:28px;text-align:center;flex-shrink:0}
+.sdc-icon{font-size:1.6rem;flex-shrink:0}
+.sdc-icon-lg{font-size:1.8rem}
+.sdc-name{font-size:1rem;font-weight:700}
+.sdc-science-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.12em;color:var(--glow-b);margin-bottom:6px}
+.sdc-science-text{color:var(--muted);font-size:.82rem;line-height:1.5;margin-bottom:10px}
+.sdc-spirit-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.12em;color:var(--glow-p);margin-bottom:6px}
+.sdc-spirit-text{color:var(--muted);font-size:.82rem;line-height:1.5;font-style:italic;display:none}
+.activate-btn{width:100%;padding:10px;border-radius:12px;border:1px solid rgba(124,58,237,.3);background:transparent;color:var(--glow-p);font-family:inherit;font-size:.8rem;font-weight:600;cursor:pointer;transition:.2s;margin-top:8px}
+.activate-btn:hover{background:rgba(124,58,237,.12)}
+.activated .activate-btn{background:rgba(124,58,237,.18);border-color:rgba(167,139,250,.4);color:var(--glow-bright)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;z-index:300;padding:14px 20px;border-radius:16px;
+  border:1px solid rgba(124,58,237,.4);background:rgba(14,5,32,.95);color:var(--glow-p);
+  font-size:.86rem;transform:translateY(80px);opacity:0;transition:.25s ease;
+  box-shadow:0 4px 20px rgba(124,58,237,.3);backdrop-filter:blur(10px)}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* MODAL */
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);z-index:200;align-items:center;justify-content:center;padding:20px}
+.modal-backdrop.open{display:flex}
+.modal{width:min(560px,100%);max-height:88vh;overflow-y:auto;border-radius:24px;
+  border:1px solid rgba(124,58,237,.35);background:rgba(14,5,32,.97);padding:28px;
+  box-shadow:0 0 60px rgba(124,58,237,.2)}
+.modal h2{font-size:1.3rem;margin-bottom:6px}
+.modal p{color:var(--muted);font-size:.88rem;line-height:1.6;margin-bottom:16px}
+.modal-close{width:100%;margin-top:12px}
+
+/* NAV LOGO */
+.logo-text{font-size:1.6rem;font-weight:700;letter-spacing:.12em;font-family:'Space Mono',monospace;line-height:1}
+.logo-text em{color:var(--glow-p);font-style:normal;font-size:2rem;vertical-align:middle}
+.logo-sub{font-size:.6rem;color:var(--muted);letter-spacing:.18em;text-transform:uppercase;margin-top:2px}
+
+/* HERO */
+.hero{position:relative;overflow:hidden;padding:44px 40px 36px;border-radius:28px;
+  border:1px solid rgba(124,58,237,.35);
+  background:linear-gradient(160deg,rgba(124,58,237,.18) 0%,rgba(37,99,235,.12) 60%,rgba(6,0,15,.9) 100%);
+  margin-bottom:24px;
+  box-shadow:0 0 80px rgba(124,58,237,.14),inset 0 1px 0 rgba(167,139,250,.15);
+}
+.hero-bg15{position:absolute;right:-60px;top:50%;transform:translateY(-55%);
+  font-size:32rem;font-weight:900;line-height:1;font-family:'Space Mono',monospace;
+  background:linear-gradient(135deg,rgba(124,58,237,.18),rgba(37,99,235,.1));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  pointer-events:none;-webkit-user-select:none;user-select:none;z-index:0;
+}
+.hero-top{position:relative;z-index:1;margin-bottom:6px}
+.hero-wordmark{font-size:10px;font-weight:900;letter-spacing:.05em;white-space:nowrap;
+  font-family:'Space Mono',monospace;line-height:.9;display:block;
+  background:linear-gradient(135deg,#fff 20%,var(--glow-p) 60%,var(--glow-b) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-sub-line{font-size:.78rem;text-transform:uppercase;letter-spacing:.18em;color:var(--muted);
+  font-family:'Space Mono',monospace;margin-top:12px;margin-bottom:28px;
+}
+
+/* LENS BUTTONS */
+.lens-row{position:relative;z-index:1;display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.lens-btn{padding:13px 26px;border-radius:14px;border:1px solid rgba(45,26,94,.9);background:rgba(14,5,32,.6);
+  color:var(--muted);font-family:inherit;font-size:.95rem;font-weight:600;cursor:pointer;
+  transition:.22s ease;letter-spacing:.03em;
+}
+.lens-btn:hover{border-color:rgba(124,58,237,.4);color:var(--text);background:rgba(124,58,237,.1)}
+.lens-btn.science.active{
+  background:linear-gradient(135deg,rgba(37,99,235,.85),rgba(96,165,250,.5));
+  border-color:rgba(96,165,250,.4);color:#fff;
+  box-shadow:0 0 28px rgba(37,99,235,.45),0 4px 16px rgba(37,99,235,.25);
+}
+.lens-btn.spiritual.active{
+  background:linear-gradient(135deg,rgba(124,58,237,.85),rgba(167,139,250,.55));
+  border-color:rgba(167,139,250,.4);color:#fff;
+  box-shadow:0 0 28px rgba(124,58,237,.5),0 4px 16px rgba(124,58,237,.25);
+}
+
+/* INSIGHT CARD */
+.insight-card{position:relative;z-index:1;padding:16px 20px;border-radius:14px;border:1px solid rgba(124,58,237,.25);
+  background:rgba(14,5,32,.75);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  transition:opacity .18s ease,transform .18s ease;max-width:640px;margin-bottom:26px;
+}
+.insight-tag{font-size:.58rem;text-transform:uppercase;letter-spacing:.2em;font-family:'Space Mono',monospace;
+  color:var(--glow-b);margin-bottom:7px;
+}
+.insight-tag.spiritual{color:var(--glow-p)}
+.insight-text{color:var(--text);font-size:.88rem;line-height:1.65;font-style:italic}
+
+/* SENSE BUTTON GRID */
+.hero-divider{position:relative;z-index:1;height:1px;background:linear-gradient(90deg,transparent,rgba(124,58,237,.3),transparent);margin-bottom:20px}
+.sense-btn-label{position:relative;z-index:1;font-size:.6rem;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:12px}
+.sense-btn-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.sense-btn-grid{grid-template-columns:repeat(5,1fr)}
+.sense-btn{border-radius:18px;border:1px solid rgba(45,26,94,.85);background:rgba(14,5,32,.7);
+  padding:20px 16px;cursor:pointer;text-align:left;font-family:inherit;transition:.2s ease;
+}
+.sense-btn:hover{border-color:rgba(124,58,237,.4);background:rgba(124,58,237,.1);transform:translateY(-3px);box-shadow:0 8px 24px rgba(124,58,237,.12)}
+.sense-btn.lit{border-color:rgba(124,58,237,.6);background:rgba(124,58,237,.18);
+  box-shadow:0 0 20px rgba(124,58,237,.18);
+}
+.sb-num{font-size:.62rem;font-family:'Space Mono',monospace;color:var(--muted);margin-bottom:8px}
+.sb-icon{font-size:1.8rem;display:block;margin-bottom:10px}
+.sb-cat{display:inline-block;padding:4px 9px;border-radius:999px;font-size:.58rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:9px}
+.sb-cat.core{background:rgba(245,158,11,.12);color:var(--gold)}
+.sb-cat.neural{background:rgba(96,165,250,.12);color:var(--glow-b)}
+.sb-cat.meta{background:rgba(167,139,250,.12);color:var(--glow-p)}
+.sb-name{font-size:.92rem;font-weight:700;color:var(--text);display:block}
+
+/* SENSE MODAL */
+.sense-modal{width:min(640px,100%);max-height:88vh;overflow-y:auto;border-radius:24px;
+  border:1px solid rgba(124,58,237,.4);background:rgba(10,3,22,.97);padding:32px;
+  box-shadow:0 0 80px rgba(124,58,237,.25);
+}
+.sm-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:24px}
+.sm-icon{font-size:3rem;flex-shrink:0}
+.sm-meta{}
+.sm-num{font-size:.62rem;font-family:'Space Mono',monospace;color:var(--muted);margin-bottom:4px}
+.sm-name{font-size:1.8rem;font-weight:700;margin-bottom:6px}
+.sm-cat{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.65rem;text-transform:uppercase;letter-spacing:.12em}
+.sm-cat-core{background:rgba(245,158,11,.15);color:var(--gold)}
+.sm-cat-neural{background:rgba(96,165,250,.15);color:var(--glow-b)}
+.sm-cat-meta{background:rgba(167,139,250,.15);color:var(--glow-p)}
+.sm-section-label{font-size:.6rem;text-transform:uppercase;letter-spacing:.2em;font-family:'Space Mono',monospace;margin-bottom:8px;margin-top:20px}
+.sm-section-label.sci{color:var(--glow-b)}
+.sm-section-label.spi{color:var(--glow-p)}
+.sm-definition{font-size:.95rem;color:var(--text);line-height:1.7;margin-bottom:4px}
+.sm-divider{height:1px;background:linear-gradient(90deg,transparent,rgba(124,58,237,.3),transparent);margin:20px 0}
+.sm-technique-box{padding:16px 18px;border-radius:14px;border:1px solid rgba(124,58,237,.22);background:rgba(124,58,237,.07)}
+.sm-technique-title{font-size:.65rem;text-transform:uppercase;letter-spacing:.16em;font-family:'Space Mono',monospace;color:var(--glow-p);margin-bottom:8px}
+.sm-technique-title.sci{color:var(--glow-b)}
+.sm-technique-text{font-size:.9rem;color:var(--text);line-height:1.65}
+.sm-close-row{display:flex;gap:10px;margin-top:22px}
+.sm-activate-btn{flex:1;padding:13px;border-radius:12px;border:none;cursor:pointer;font-family:inherit;font-size:.9rem;font-weight:700;
+  background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;
+  box-shadow:0 0 20px rgba(124,58,237,.3);transition:.2s}
+.sm-close-btn{padding:13px 20px;border-radius:12px;border:1px solid rgba(124,58,237,.3);background:transparent;color:var(--muted);cursor:pointer;font-family:inherit;font-size:.9rem;transition:.2s}
+.sm-close-btn:hover{background:rgba(124,58,237,.1);color:var(--text)}
+
+/* CALENDAR */
+.calendar-section{margin-bottom:24px}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.cal-title{font-size:.68rem;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-family:'Space Mono',monospace}
+.cal-legend{display:flex;gap:14px}
+.cal-legend-item{display:flex;align-items:center;gap:6px;font-size:.7rem;color:var(--muted)}
+.cal-dot{width:10px;height:10px;border-radius:50%}
+.cal-dot.done{background:var(--glow-p)}
+.cal-dot.partial{background:rgba(96,165,250,.6)}
+.cal-dot.today{background:var(--gold)}
+.cal-dot.empty{background:rgba(45,26,94,.8)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-day{aspect-ratio:1;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:rgba(22,9,48,.85);border:1px solid rgba(45,26,94,.7);cursor:pointer;transition:.18s ease;
+}
+.cal-day:hover{border-color:rgba(124,58,237,.4);transform:scale(1.06)}
+.cal-day.done{background:rgba(124,58,237,.2);border-color:rgba(124,58,237,.4)}
+.cal-day.today{border-color:rgba(245,158,11,.6);box-shadow:0 0 12px rgba(245,158,11,.2)}
+.cal-day.future{opacity:.35;cursor:default}
+.cal-day-num{font-size:.68rem;font-weight:700;color:var(--text);font-family:'Space Mono',monospace}
+.cal-day-dot{width:5px;height:5px;border-radius:50%;background:rgba(45,26,94,.9)}
+.cal-day.done .cal-day-dot{background:var(--glow-p);box-shadow:0 0 6px var(--glow-p)}
+.cal-day.today .cal-day-dot{background:var(--gold)}
+.cal-week-labels{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
+.cal-week-lbl{text-align:center;font-size:.6rem;color:var(--muted);font-family:'Space Mono',monospace}
+.cal-phase-labels{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.cal-phase-lbl{padding:6px 10px;border-radius:8px;background:rgba(22,9,48,.8);border:1px solid rgba(45,26,94,.7);font-size:.68rem;color:var(--muted);text-align:center}
+.cal-phase-lbl strong{display:block;color:var(--glow-p);font-size:.7rem;margin-bottom:2px}
+.rituals-cal-row{display:grid;grid-template-columns:320px 1fr;gap:20px;margin-bottom:24px}
+/* MISC CLASSES replacing inline styles */
+.timer-ring-wrap{width:200px;height:200px;margin:0 auto 8px;position:relative;display:inline-flex;align-items:center;justify-content:center}
+.timer-ring-wrap svg{position:absolute;inset:0;width:100%;height:100%}
+.timer-phase-row{margin-top:16px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.timer-btn-sm{font-size:.72rem;padding:7px 14px}
+.phase-spi{display:none}
+.phase-item-last{border-bottom:none}
+.senses-section{margin-bottom:20px}
+.senses-section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btn-outline-sm{padding:7px 16px;border-radius:10px;border:1px solid rgba(124,58,237,.3);background:transparent;color:var(--glow-p);font-size:.76rem;font-weight:600;cursor:pointer;font-family:inherit;transition:.2s}
+.btn-outline-sm:hover{background:rgba(124,58,237,.1)}
+.stats-strip{display:flex;gap:20px;margin-top:14px;padding:12px 16px;border-radius:12px;background:rgba(22,9,48,.7);border:1px solid rgba(45,26,94,.7);flex-wrap:wrap}
+.strip-item{font-size:.78rem;color:var(--muted)}
+.strip-item span{color:var(--glow-p);font-weight:700;font-family:'Space Mono',monospace}
+.senses-hero{margin-bottom:24px}
+.senses-hero-title{font-size:clamp(1.6rem,3.5vw,2.4rem);font-weight:700;line-height:1.1;margin-bottom:12px}
+.senses-hero-title span{background:linear-gradient(135deg,var(--glow-p),var(--glow-b));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.senses-hero-desc{color:var(--muted);font-size:.9rem;line-height:1.6;margin-bottom:18px;max-width:680px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 30px rgba(124,58,237,.25)}50%{box-shadow:0 0 60px rgba(124,58,237,.5)}}
+.pulsing{animation:pulse 2s ease infinite}
+
+@media(max-width:1024px){.hero-layout{grid-template-columns:1fr}.hero-big15{font-size:16rem;right:-10px;top:auto;bottom:-20px;transform:none}.hero-senses-list{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.hsl-item{margin-bottom:0}.senses-grid{grid-template-columns:repeat(3,1fr)}.timer-section{grid-template-columns:1fr}.stats-row{grid-template-columns:repeat(2,1fr)}.bottom-row{grid-template-columns:1fr}.senses-detail{grid-template-columns:repeat(2,1fr)}.about-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.hero{padding:28px 20px}.hero-big15{display:none}.senses-grid{grid-template-columns:repeat(2,1fr)}.stats-row{grid-template-columns:1fr}.nav-center{display:none}.senses-detail{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">
+    <div class="logo-text">AXIOM<em>15</em></div>
+    <div class="logo-sub">15-Sense Awakening</div>
+  </div>
+  <div class="nav-center">
+    <button type="button" class="nav-tab active" onclick="showScreen('dashboard',this)">Dashboard</button>
+    <button type="button" class="nav-tab" onclick="showScreen('senses',this)">15 Senses</button>
+    <button type="button" class="nav-tab" onclick="showScreen('about',this)">About</button>
+  </div>
+  <div class="day-chip" id="dayChip">Day 1 &bull; Practice</div>
+</nav>
+
+<main>
+
+<!-- DASHBOARD SCREEN -->
+<div class="screen active" id="screen-dashboard">
+
+  <div class="hero">
+    <div class="hero-orb"></div>
+    <div class="hero-orb2"></div>
+    <div class="hero-bg15">15</div>
+    <div class="hero-top">
+      <div class="hero-wordmark">AXIOM</div>
+      <div class="hero-sub-line">Illuminate Your Path &bull; Enlighten Your 15 Senses</div>
+    </div>
+    <div class="lens-row">
+      <button type="button" class="lens-btn science active" id="modeScienceBtn" onclick="setMode('science')">
+        &#x1F9EC; Scientific
+      </button>
+      <button type="button" class="lens-btn spiritual" id="modeSpiritBtn" onclick="setMode('spiritual')">
+        &#x1FA94; Spiritual
+      </button>
+    </div>
+    <div class="insight-card" id="insightCard">
+      <div class="insight-tag" id="insightTag">NEUROSCIENCE</div>
+      <div class="insight-text" id="insightText">Just 15 minutes of focused breathwork lowers cortisol by up to 23% and measurably increases HRV -- your body's readiness signal.</div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: 15 SENSE BUTTONS -->
+  <div class="senses-section">
+    <div class="senses-section-header">
+      <div class="section-title">The 15 Senses &mdash; Tap to Awaken</div>
+      <button type="button" class="btn-outline-sm" onclick="activateAll()">Awaken All 15</button>
+    </div>
+    <div class="sense-btn-grid" id="senseBtnGrid"></div>
+    <div class="stats-strip">
+      <div class="strip-item"><span id="statSenses">0 / 15</span> senses lit</div>
+      <div class="strip-item"><span id="statSessions">0 / 3</span> sessions</div>
+      <div class="strip-item"><span id="statStreak">0</span> day streak</div>
+      <div class="strip-item"><span id="statScore">0%</span> readiness</div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: TIMER -->
+  <div class="timer-section">
+    <div class="timer-card">
+      <div class="timer-label">Axiom 15 Protocol Timer</div>
+      <div class="timer-ring-wrap">
+        <svg viewBox="0 0 200 200" width="200" height="200">
+          <defs>
+            <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#7c3aed"/>
+              <stop offset="100%" stop-color="#2563eb"/>
+            </linearGradient>
+          </defs>
+          <circle class="timer-circle-bg" cx="100" cy="100" r="90" fill="none" stroke-width="8"/>
+          <circle class="timer-circle-fill" id="timerArc" cx="100" cy="100" r="90" fill="none" stroke-width="8"
+            stroke-dasharray="565.5" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-inner" id="timerInner">
+          <div class="timer-display" id="timerDisplay">15:00</div>
+          <div class="timer-phase" id="timerPhaseLabel">Ready</div>
+        </div>
+      </div>
+      <div class="timer-controls">
+        <button type="button" class="timer-btn start" id="timerStartBtn" onclick="toggleTimer()">START</button>
+        <button type="button" class="timer-btn" onclick="resetTimer()">RESET</button>
+      </div>
+      <div class="timer-phase-row">
+        <button type="button" class="timer-btn timer-btn-sm" onclick="setTimerPhase('breathe')">Breathe 4:00</button>
+        <button type="button" class="timer-btn timer-btn-sm" onclick="setTimerPhase('sense')">Sense Scan 5:00</button>
+        <button type="button" class="timer-btn timer-btn-sm" onclick="setTimerPhase('witness')">Witness 6:00</button>
+      </div>
+    </div>
+    <div class="phase-stack">
+      <div class="phase-title">Protocol Phases</div>
+      <div class="phase-item">
+        <div class="phase-dot" id="dot-breathe"></div>
+        <div class="phase-copy">
+          <strong>Phase 1: Breathe</strong>
+          <span id="phase1-sci">Box breathing: 4-4-4-4. Activates parasympathetic system, lowers cortisol.</span>
+          <span id="phase1-spi" class="phase-spi">The breath is the bridge between the body and the formless. Anchor here first.</span>
+        </div>
+        <div class="phase-mins">4:00</div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-dot" id="dot-sense"></div>
+        <div class="phase-copy">
+          <strong>Phase 2: Sense Scan</strong>
+          <span id="phase2-sci">Interoceptive body scan across all 15 sensory channels. Trains attentional granularity.</span>
+          <span id="phase2-spi" class="phase-spi">Move awareness through each sense gate. You are not your body -- you are the witness of it.</span>
+        </div>
+        <div class="phase-mins">5:00</div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-dot" id="dot-witness"></div>
+        <div class="phase-copy">
+          <strong>Phase 3: Witness</strong>
+          <span id="phase3-sci">Metacognitive observation. Watch thoughts without attachment. Default Mode Network re-regulation.</span>
+          <span id="phase3-spi" class="phase-spi">You are pure awareness. Thoughts arise and dissolve. Rest as the unchanging witness.</span>
+        </div>
+        <div class="phase-mins">6:00</div>
+      </div>
+      <div class="phase-item phase-item-last">
+        <div class="phase-dot" id="dot-close"></div>
+        <div class="phase-copy">
+          <strong>Closing Axiom</strong>
+          <span id="phase4-sci">Set one intention aligned with your nervous system's current state.</span>
+          <span id="phase4-spi" class="phase-spi">Seal with gratitude and an intention that honors your highest self.</span>
+        </div>
+        <div class="phase-mins">0:00</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rituals-cal-row">
+    <div class="panel">
+      <div class="panel-title">Daily Rituals</div>
+      <div class="ritual-row">
+        <div class="ritual-item" id="ritual-morning" onclick="checkRitual('morning')">
+          <div class="ritual-icon">&#x1F305;</div>
+          <div class="ritual-info"><strong>Morning Calibration</strong><span>20-30 min &bull; Prime the nervous system before the day</span></div>
+          <div class="ritual-check" id="check-morning"></div>
+        </div>
+        <div class="ritual-item" id="ritual-midday" onclick="checkRitual('midday')">
+          <div class="ritual-icon">&#x2600;&#xFE0F;</div>
+          <div class="ritual-info"><strong>Midday Reset</strong><span>5-12 min &bull; Interrupt drift, recalibrate</span></div>
+          <div class="ritual-check" id="check-midday"></div>
+        </div>
+        <div class="ritual-item" id="ritual-evening" onclick="checkRitual('evening')">
+          <div class="ritual-icon">&#x1F319;</div>
+          <div class="ritual-info"><strong>Evening Integration</strong><span>20-30 min &bull; Review, journal, close the loop</span></div>
+          <div class="ritual-check" id="check-evening"></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="cal-header">
+        <div class="cal-title">28-Day Practice Calendar</div>
+        <div class="cal-legend">
+          <div class="cal-legend-item"><div class="cal-dot done"></div> Done</div>
+          <div class="cal-legend-item"><div class="cal-dot today"></div> Today</div>
+          <div class="cal-legend-item"><div class="cal-dot empty"></div> Ahead</div>
+        </div>
+      </div>
+      <div class="cal-week-labels">
+        <div class="cal-week-lbl">W1</div><div class="cal-week-lbl"></div><div class="cal-week-lbl"></div><div class="cal-week-lbl"></div><div class="cal-week-lbl"></div><div class="cal-week-lbl"></div><div class="cal-week-lbl"></div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-phase-labels" id="calPhaseLabels"></div>
+    </div>
+  </div>
+
+  <div class="cta-section">
+    <div class="cta-title">Ready to <span>Awaken?</span></div>
+    <div class="cta-desc">Axiom 15 is a trademarked wellness protocol built by an Army veteran for veterans, professionals, and anyone serious about peak performance. 15 minutes. 15 senses. One daily reset.</div>
+    <div class="cta-buttons">
+      <button type="button" class="btn-primary" onclick="showToast('Coming soon -- join the waitlist!')">Start Free Trial</button>
+      <button type="button" class="btn-outline" onclick="showScreen('about', document.querySelector('.nav-tab:last-child'))">Learn More</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- SENSES SCREEN -->
+<div class="screen" id="screen-senses">
+  <div class="hero senses-hero">
+    <div class="hero-orb"></div>
+    <div class="hero-eyebrow">The Full Spectrum</div>
+    <div class="senses-hero-title">The <span>15 Senses</span> of Human Awareness</div>
+    <div class="senses-hero-desc">Traditional science names 5. Axiom 15 maps the full awareness stack -- 15 distinct channels of perception, regulation, and consciousness every high-performer must train.</div>
+    <div class="lens-row">
+      <button type="button" class="lens-btn science active" id="modeScienceBtn2" onclick="setMode('science')">
+        &#x1F9EC; Scientific
+      </button>
+      <button type="button" class="lens-btn spiritual" id="modeSpiritBtn2" onclick="setMode('spiritual')">
+        &#x1FA94; Spiritual
+      </button>
+    </div>
+  </div>
+  <div class="senses-detail" id="sensesDetailGrid"></div>
+</div>
+
+<!-- ABOUT SCREEN -->
+<div class="screen" id="screen-about">
+  <div class="about-hero">
+    <div class="trademark-badge">&#x2122; Trademarked &bull; Marcos Alvarez &bull; Veteran Fleet Technologies LLC</div>
+    <h1>AXIOM <span>15</span></h1>
+    <p>A 15-minute precision protocol for awakening the full spectrum of human awareness. Built by an Army veteran. Validated by neuroscience. Rooted in wisdom tradition.</p>
+    <div class="pill-row">
+      <div class="pill">Veterans</div>
+      <div class="pill">Professionals</div>
+      <div class="pill">MBA Teams</div>
+      <div class="pill">$9.99/mo</div>
+      <div class="pill">AI-Built with Codex</div>
+      <div class="pill">UCR MBA Spring 2026</div>
+    </div>
+  </div>
+  <div class="about-grid">
+    <div class="about-card">
+      <h3><span class="ic">&#x1F9E0;</span>The Science</h3>
+      <p>Axiom 15 is grounded in interoception research, HRV biofeedback, polyvagal theory, and attentional training science. The 15-minute format is calibrated to the minimum effective dose for measurable nervous system change.</p>
+    </div>
+    <div class="about-card">
+      <h3><span class="ic">&#x1F54F;</span>The Spirituality</h3>
+      <p>Every practice maps to a wisdom tradition -- Vipassana, Vedanta, Stoicism, indigenous warrior codes. The same protocol, two lenses. Science tells you what happens. Spirituality tells you why it matters.</p>
+    </div>
+    <div class="about-card">
+      <h3><span class="ic">&#x1FA96;</span>The Veteran Edge</h3>
+      <p>Built for the identity rebuild after service. PTSD, decision fatigue, burnout -- the same hypervigilance that kept you alive is now disrupting your life. Axiom 15 is your daily recalibration tool.</p>
+    </div>
+    <div class="about-card">
+      <h3><span class="ic">&#x1F4B0;</span>Revenue Model</h3>
+      <p><strong class="revenue-strong">B2C:</strong> $9.99/mo individual &bull; <strong class="revenue-strong">B2B:</strong> $5/seat/mo corporate wellness &bull; <strong class="revenue-strong">B2B2G:</strong> $2/user/mo VA/DoD licensing. Year 1 target: $5,400/mo ARR.</p>
+    </div>
+    <div class="about-card">
+      <h3><span class="ic">&#x1F916;</span>Built with AI</h3>
+      <p>This MVP was built using OpenAI Codex student grant funds ($100), Claude AI architecture, and the UCR MBA MGT 238 team. Every Handshake project submission demonstrates how AI can accelerate real startup development.</p>
+    </div>
+    <div class="about-card">
+      <h3><span class="ic">&#x1F4F1;</span>MVP Stack</h3>
+      <p>Pure HTML/CSS/JS single-page app. No framework dependencies. Mobile-first responsive. localStorage persistence. Timer engine. 15-sense interactive map. Science/Spiritual toggle. Deployable in one file.</p>
+    </div>
+  </div>
+  <div class="cta-section">
+    <div class="cta-title">The <span>Protocol</span> is Ready</div>
+    <div class="cta-desc">Axiom 15 is a funded startup, a trademarked protocol, and a working MVP built for a subscription wellness launch.</div>
+    <div class="cta-buttons">
+      <button type="button" class="btn-primary" onclick="showToast('Waitlist coming soon -- check back!')">Join the Waitlist</button>
+      <button type="button" class="btn-outline" onclick="showScreen('dashboard', document.querySelector('.nav-tab'))">Try the App</button>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-backdrop" id="senseModalBackdrop" onclick="closeSenseModal()">
+  <div class="sense-modal" onclick="event.stopPropagation()">
+    <div id="senseModalContent"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h2 id="modalTitle"></h2>
+    <p id="modalBody"></p>
+    <button type="button" class="btn-primary modal-close" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+const SENSES = [
+  {num:'01',icon:'&#x1F441;&#xFE0F;',name:'Sight',cat:'core',
+   science:'Photoreception via rod/cone cells; V1 cortex processes 30% of neocortex bandwidth. Training visual attention changes what you perceive and what you miss.',
+   spirit:'The eye sees the world but the inner eye sees truth. Most people look without seeing. The practice is to see without labeling.',
+   sciTech:'Palming: Cover eyes with warm palms 2 min. Open and observe your environment for 60 sec without naming anything -- just light, shape, and color. This resets default visual processing and builds attentional granularity.',
+   spiTech:'Trataka: Fix a steady gaze on a candle flame or point of light for 3-5 min. When the eyes water, close them and hold the afterimage. This trains the inner eye and stills mental chatter.',bar:72},
+  {num:'02',icon:'&#x1F442;',name:'Hearing',cat:'core',
+   science:'Cochlear frequency mapping; auditory cortex encodes pattern, rhythm, and threat signals. The brain filters 99% of incoming sound -- this practice reverses that filter.',
+   spirit:'Sound is vibration. The universe communicates in frequency. Most people hear only what confirms what they already believe.',
+   sciTech:'Soundscape Mapping: Close eyes, identify and locate every distinct sound source in your environment. Count 7 sounds, near and far. This activates the spatial auditory cortex and breaks threat-detection bias.',
+   spiTech:'Nada Yoga: Sit in silence and listen for the subtlest sound -- behind all other sounds. Follow it inward. In Vedanta tradition, this inner sound (Nada) is the vibration of pure awareness.',bar:65},
+  {num:'03',icon:'&#x1F444;',name:'Taste',cat:'core',
+   science:'Chemoreception across 5 primary categories; gut-brain axis modulates mood and cognition. What you eat does not just fuel your body -- it directly shapes your emotional state.',
+   spirit:'Every meal is communion. What you consume, you become. The Ayurvedic tradition treats food as the first medicine.',
+   sciTech:'Mindful Bite Protocol: Take one bite, hold it 30 sec before chewing. Identify at least 3 distinct flavor notes. This activates the insular cortex and trains interoceptive awareness through taste.',
+   spiTech:'Sacred Eating: Before your first meal, pause 30 seconds in silence. Eat with gratitude for the first 5 minutes. No phone, no distraction. Treat nourishment as a ritual, not a transaction.',bar:48},
+  {num:'04',icon:'&#x1F443;',name:'Smell',cat:'core',
+   science:'Direct olfactory-limbic pathway -- the only sense with no thalamic relay. Scent hits the emotional brain instantly, bypassing the thinking brain entirely.',
+   spirit:'Scent bypasses the mind and reaches the soul. Ancient memory lives here. This is why incense has been used in ceremony across every spiritual tradition.',
+   sciTech:'Olfactory Priming: Inhale 3 distinct scents slowly (coffee, citrus, pine or herbs). Hold each 5 sec. This activates the limbic system, primes emotional recall, and measurably improves focus for 20+ min.',
+   spiTech:'Aromatic Ritual: Use frankincense, sage, or palo santo. Inhale slowly and set one clear intention. Exhale fully and release one thing you are carrying. Repeat 3 times. The scent anchors the intention in body memory.',bar:55},
+  {num:'05',icon:'&#x1F91A;',name:'Touch',cat:'core',
+   science:'Mechanoreceptors, thermoreceptors, and nociceptors map the body boundary. Touch is the foundation of self-awareness -- the first sense to develop in the womb.',
+   spirit:'To touch is to know you are real. The body is the temple. Every sensation is information from the present moment.',
+   sciTech:'Body Boundary Scan: Slowly trace your fingertips along your forearm for 60 seconds. Notice temperature, pressure, and texture as separate signals. This trains the somatosensory cortex and anchors presence.',
+   spiTech:'Grounding Practice: Place bare feet flat on the floor or earth. Feel the exact contact point. Breathe into it. You are a living being touching a living planet. Stay here 3 min.',bar:61},
+  {num:'06',icon:'&#x2696;&#xFE0F;',name:'Proprioception',cat:'neural',
+   science:'Muscle spindles and Golgi tendon organs encode body position in space without visual input. This is your internal GPS -- and most people have never deliberately trained it.',
+   spirit:'Knowing where you are in the world begins with knowing where you are in your body. The warrior who moves without thinking has trained this sense.',
+   sciTech:'Eyes-Closed Balance: Stand on one foot, eyes closed, for 30 seconds each side. Notice micro-corrections. This activates proprioceptive feedback loops and builds vestibular-proprioceptive integration.',
+   spiTech:'Slow Walking Meditation: 10 deliberate steps, feeling every micro-shift of weight through the sole of the foot. Your body knows the ground. Let it lead.',bar:40},
+  {num:'07',icon:'&#x1FA80;',name:'Vestibular',cat:'neural',
+   science:'Inner ear semicircular canals detect linear and rotational acceleration. This system anchors your sense of orientation in space and is deeply connected to emotional regulation.',
+   spirit:'Balance is not stillness -- it is dynamic equilibrium. The warrior is always adjusting. Rigidity falls. Fluidity survives.',
+   sciTech:'Head Rolls: 5 slow neck circles each direction, then ear-to-shoulder tilts. Pause after each. This activates the semicircular canals and recalibrates spatial orientation -- proven to reduce anxiety within 3 min.',
+   spiTech:'Intentional Turn: Slowly rotate in place 3 full circles. Pause. Feel the world settle around you. You are the axis. Everything else moves.',bar:38},
+  {num:'08',icon:'&#x2764;&#xFE0F;',name:'Interoception',cat:'neural',
+   science:'Insular cortex maps internal organ states: HRV, gut tension, breath quality, heartbeat rhythm. This is the neurological seat of emotional intelligence -- and it can be trained.',
+   spirit:'Listen to the body\'s whispers before they become screams. The body never lies. It has been signaling you long before your mind catches up.',
+   sciTech:'Heartbeat Awareness: Place hand on heart. Count beats for 30 seconds without a clock -- feel them, do not count audibly. Research shows this single practice, done daily, measurably improves emotion recognition and decision accuracy.',
+   spiTech:'Body Inquiry: Sit still and silently ask your body: what do you need right now? Do not answer. Wait. The first sensation that arises is the answer. The body speaks in sensation, not words.',bar:45},
+  {num:'09',icon:'&#x1F321;&#xFE0F;',name:'Thermoception',cat:'neural',
+   science:'TRP channel temperature receptors in skin and hypothalamus regulate core temp and threat response. Deliberate thermal exposure trains the gap between sensation and reaction.',
+   spirit:'Comfort and discomfort are both teachers. Cold is initiation. Heat is purification. Every culture with a warrior tradition uses thermal practice.',
+   sciTech:'Cold Micro-Dose: Hold an ice cube for 30 seconds. Observe the transition from cold to discomfort to pain. Breathe steadily. This trains the distinction between sensation and reaction -- the core skill of regulation.',
+   spiTech:'Fire-Water Balance: Alternate cold and warm water on your wrists for 30 sec each, 3 rounds. Heat is expansion. Cold is return. Feel the nervous system respond. This is elemental regulation.',bar:35},
+  {num:'10',icon:'&#x26A1;',name:'Nociception',cat:'neural',
+   science:'Nociceptors encode tissue damage signals. Pain and suffering are separate neurological events -- the signal is in the body, the suffering is in the interpretation.',
+   spirit:'Pain is the body\'s most urgent message. It asks: what are you ignoring? Every chronic pain holds an unanswered question.',
+   sciTech:'Discomfort Sit: Hold an uncomfortable position (e.g., deep squat, wall sit) for 60 seconds. Observe the signal without bracing against it. Pain is data. This practice trains the gap between stimulus and response.',
+   spiTech:'Messenger Practice: Sit with discomfort for 60 seconds without moving or reacting. Ask: what is this sensation trying to show me? Breathe into the area. The answer often arrives within 90 seconds.',bar:30},
+  {num:'11',icon:'&#x1F300;',name:'Pattern Sense',cat:'meta',
+   science:'Default mode network consolidates behavioral patterns across time. Metacognitive recognition is the capacity to observe your own loops -- prerequisite to changing them.',
+   spirit:'See the loops you run. Only when you name a pattern can you choose something different. Most people repeat the same year for decades.',
+   sciTech:'Behavioral Audit: Write 3 recurring patterns in your life. For each: name the trigger, the response, and the consequence. Pattern recognition begins with naming. What you can name, you can change.',
+   spiTech:'Mirror Practice: Sit quietly for 5 minutes. Without judgment, watch your own mental loops arise. You are not the pattern -- you are the awareness that sees it. Name each loop and let it pass.',bar:55},
+  {num:'12',icon:'&#x1F4AC;',name:'Linguistic Sense',cat:'meta',
+   science:'Broca and Wernicke areas process language as symbolic reality-construction, not just communication. The words you use internally shape what you perceive as possible.',
+   spirit:'Words create worlds. The story you tell yourself is either the cage or the key. Every spiritual tradition warns against careless speech.',
+   sciTech:'Self-Talk Audit: For 5 minutes, write every thought without editing. Read it back. Identify the dominant narrative. Research shows internal language patterns predict behavior with 73% accuracy.',
+   spiTech:'Sacred Speech: For one hour, speak only what is true, necessary, and kind. Notice how this constraint changes your inner world. The Stoics called this disciplina linguae -- discipline of the tongue.',bar:62},
+  {num:'13',icon:'&#x1F31F;',name:'Temporal Sense',cat:'meta',
+   science:'Basal ganglia and hippocampus encode sequence, duration, and memory consolidation. Time perception is trainable -- and directly impacts decision quality under pressure.',
+   spirit:'You exist only now. Past is memory. Future is imagination. This moment is all there is, and all there has ever been.',
+   sciTech:'Time Estimation: Without a clock, estimate when 60 seconds have passed. Repeat 3 times. Research shows this trains basal ganglia timing circuits linked to impulse control and decision accuracy under pressure.',
+   spiTech:'Present Anchoring: Set a timer for 5 minutes. Every time your mind moves to past or future, return to this breath, this moment. Count how many times you return. Each return is a rep of presence.',bar:50},
+  {num:'14',icon:'&#x1F9D8;',name:'Presence Sense',cat:'meta',
+   science:'Prefrontal cortex integration of self-referential processing. Metacognitive awareness is the capacity to observe your own mental processes from a step above them.',
+   spirit:'You are not your thoughts. You are the awareness that notices your thoughts. This is the most important distinction in human consciousness.',
+   sciTech:'Open Monitoring: Sit for 5 minutes. Observe thoughts without following them. Label each briefly: "planning," "memory," "judgment," "sensation." You are the observer. This activates the prefrontal metacognitive network.',
+   spiTech:'Witness Practice: Ask yourself: who is aware of my thoughts right now? Do not answer with a thought. Stay with the question. The awareness that notices the question is the answer.',bar:42},
+  {num:'15',icon:'&#x2728;',name:'Witness Awareness',cat:'meta',
+   science:'Non-dual awareness beyond specific neural correlates. Studied in advanced meditators via gamma wave coherence across distributed networks. The ground state of consciousness.',
+   spirit:'Pure consciousness. The unchanging ground beneath all experience. You have always been this. The practice is simply to stop forgetting.',
+   sciTech:'Non-Attachment Training: For 10 minutes, observe all arising experiences -- thoughts, sensations, sounds -- as passing events. You are the field in which they occur, not the events themselves. This is the final integration.',
+   spiTech:'Sat-Chit-Ananda: Rest as pure being, pure awareness, pure joy. Not doing. Not achieving. Not becoming. Simply being the awareness that has always been here, before this body, before this name.',bar:35}
+];
+
+let currentMode = 'science';
+let timerRunning = false;
+let timerInterval = null;
+let timerSeconds = 15 * 60;
+let timerTotal = 15 * 60;
+let currentPhase = 'breathe';
+let litSenses = new Set();
+let completedRituals = new Set();
+let streak = parseInt(localStorage.getItem('a15_streak') || '0');
+
+const phaseData = {
+  breathe: {label:'Breathe', seconds:240},
+  sense: {label:'Sense Scan', seconds:300},
+  witness: {label:'Witness', seconds:360},
+};
+
+function showScreen(id, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+const INSIGHTS = {
+  science: [
+    {tag:'NEUROSCIENCE', text:'Just 15 minutes of focused breathwork lowers cortisol by up to 23% and measurably increases HRV -- your body\'s primary readiness signal.'},
+    {tag:'INTEROCEPTION', text:'The insular cortex processes internal body signals. Training this sense directly improves emotional regulation and decision accuracy under pressure.'},
+    {tag:'POLYVAGAL THEORY', text:'Box breathing (4-4-4-4) activates the ventral vagal complex -- shifting the nervous system from threat response into social engagement and clear thinking.'},
+    {tag:'NEUROPLASTICITY', text:'15 consecutive days of structured mindfulness practice produces measurable changes in prefrontal cortex thickness -- the seat of executive function.'},
+    {tag:'HRV RESEARCH', text:'Heart Rate Variability is the single best predictor of stress resilience. Axiom 15\'s protocol is calibrated to maximize HRV recovery in the minimum effective dose.'},
+    {tag:'DEFAULT MODE NETWORK', text:'The Witness phase deactivates the Default Mode Network -- the rumination engine. This is the neuroscience behind why meditation stops the mental noise.'},
+  ],
+  spiritual: [
+    {tag:'VIPASSANA', text:'Vipassana means "to see things as they really are." The sense scan practice is 2,500 years old. Your nervous system is just now catching up with the science.'},
+    {tag:'VEDANTA', text:'You are not your thoughts. You are the awareness that notices your thoughts. The Witness phase is the direct path to this recognition.'},
+    {tag:'STOICISM', text:'Marcus Aurelius: "You have power over your mind, not outside events. Realize this, and you will find strength." 15 minutes builds that power daily.'},
+    {tag:'WARRIOR TRADITION', text:'Every serious warrior tradition -- Bushido, Stoic discipline, Army values -- begins with the same practice: control of the inner world before entering the outer one.'},
+    {tag:'INDIGENOUS WISDOM', text:'The Lakota concept of Mitakuye Oyasin -- "all my relations" -- teaches that awakening one sense awakens connection to everything. The 15 are one system.'},
+    {tag:'SUFI TRADITION', text:'Rumi: "Silence is the ocean. Speech is the river." The Witness phase is the ocean. Everything else flows from that stillness.'},
+  ]
+};
+let insightIndex = {science: 0, spiritual: 0};
+
+function setMode(mode) {
+  currentMode = mode;
+  const sBtn = document.getElementById('modeScienceBtn');
+  const spBtn = document.getElementById('modeSpiritBtn');
+  const sBtn2 = document.getElementById('modeScienceBtn2');
+  const spBtn2 = document.getElementById('modeSpiritBtn2');
+  if (mode === 'science') {
+    [sBtn, sBtn2].forEach(b => { if(b){b.classList.add('active')} });
+    [spBtn, spBtn2].forEach(b => { if(b){b.classList.remove('active')} });
+  } else {
+    [spBtn, spBtn2].forEach(b => { if(b){b.classList.add('active')} });
+    [sBtn, sBtn2].forEach(b => { if(b){b.classList.remove('active')} });
+  }
+  // Rotate insight
+  const pool = INSIGHTS[mode];
+  const idx = insightIndex[mode] % pool.length;
+  insightIndex[mode]++;
+  const card = document.getElementById('insightCard');
+  const tag = document.getElementById('insightTag');
+  const text = document.getElementById('insightText');
+  if (card && tag && text) {
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(6px)';
+    setTimeout(() => {
+      tag.textContent = pool[idx].tag;
+      tag.className = 'insight-tag' + (mode === 'spiritual' ? ' spiritual' : '');
+      text.textContent = pool[idx].text;
+      card.style.opacity = '1';
+      card.style.transform = 'translateY(0)';
+    }, 180);
+  }
+  // Toggle phase descriptions
+  ['phase1','phase2','phase3','phase4'].forEach(p => {
+    const sci = document.getElementById(p + '-sci');
+    const spi = document.getElementById(p + '-spi');
+    if (sci) sci.style.display = mode === 'science' ? '' : 'none';
+    if (spi) spi.style.display = mode === 'spiritual' ? '' : 'none';
+  });
+  document.querySelectorAll('.phase-spi').forEach(el => el.style.display = mode === 'spiritual' ? '' : 'none');
+  // Toggle sense labels
+  document.querySelectorAll('.sense-science').forEach(el => el.style.display = mode === 'science' ? '' : 'none');
+  document.querySelectorAll('.sense-spirit').forEach(el => el.style.display = mode === 'spiritual' ? '' : 'none');
+  document.querySelectorAll('.sdc-science-label,.sdc-science-text').forEach(el => el.style.display = mode === 'science' ? '' : 'none');
+  document.querySelectorAll('.sdc-spirit-label,.sdc-spirit-text').forEach(el => el.style.display = mode === 'spiritual' ? '' : 'none');
+}
+
+function buildQuickGrid() {
+  const grid = document.getElementById('quickSensesGrid');
+  grid.innerHTML = '';
+  SENSES.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'sense-card';
+    card.id = 'qsense-' + i;
+    card.innerHTML = `
+      <div class="sense-num">Sense ${s.num}</div>
+      <span class="sense-icon">${s.icon}</span>
+      <div class="cat-badge cat-${s.cat}">${s.cat}</div>
+      <div class="sense-name">${s.name}</div>
+      <div class="sense-science">${s.science.substring(0,60)}...</div>
+      <div class="sense-spirit">${s.spirit.substring(0,60)}...</div>
+      <div class="sense-bar"><div class="sense-fill" id="qfill-${i}"></div></div>
+    `;
+    card.onclick = () => lightSense(i);
+    grid.appendChild(card);
+    setTimeout(() => { document.getElementById('qfill-' + i).style.width = '0%' }, 100);
+  });
+}
+
+function buildDetailGrid() {
+  const grid = document.getElementById('sensesDetailGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  SENSES.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'sense-detail-card';
+    card.id = 'dsense-' + i;
+    card.innerHTML = `
+      <div class="sdc-head">
+        <div class="sdc-num">${s.num}</div>
+        <div class="sdc-icon-lg">${s.icon}</div>
+        <div>
+          <div class="sdc-name">${s.name}</div>
+          <span class="cat-badge cat-${s.cat}">${s.cat}</span>
+        </div>
+      </div>
+      <div class="sdc-science-label">Neuroscience</div>
+      <div class="sdc-science-text">${s.science}</div>
+      <div class="sdc-spirit-label">Wisdom Tradition</div>
+      <div class="sdc-spirit-text">${s.spirit}</div>
+      <button class="activate-btn" onclick="activateSense(${i})">Activate This Sense</button>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function lightSense(i) {
+  litSenses.add(i);
+  const card = document.getElementById('qsense-' + i);
+  if (card) card.classList.add('lit');
+  const fill = document.getElementById('qfill-' + i);
+  if (fill) fill.style.width = SENSES[i].bar + '%';
+  updateStats();
+  showToast('Sense ' + SENSES[i].num + ': ' + SENSES[i].name + ' awakened');
+}
+
+function activateSense(i) {
+  litSenses.add(i);
+  const card = document.getElementById('dsense-' + i);
+  if (card) { card.classList.add('activated'); card.querySelector('.activate-btn').textContent = 'Activated'; }
+  updateStats();
+  showToast('Sense ' + SENSES[i].num + ': ' + SENSES[i].name + ' activated');
+}
+
+function activateAll() {
+  SENSES.forEach((_, i) => lightSense(i));
+  showToast('All 15 Senses Awakened -- full spectrum active');
+}
+
+function checkRitual(name) {
+  if (completedRituals.has(name)) return;
+  completedRituals.add(name);
+  const item = document.getElementById('ritual-' + name);
+  const check = document.getElementById('check-' + name);
+  if (item) item.classList.add('done');
+  if (check) check.innerHTML = '&#x2713;';
+  updateStats();
+  const labels = {morning:'Morning Calibration complete -- nervous system primed',midday:'Midday Reset done -- back to regulation',evening:'Evening Integration complete -- loop closed'};
+  showToast(labels[name]);
+}
+
+function updateStats() {
+  document.getElementById('statSenses').textContent = litSenses.size + ' / 15';
+  document.getElementById('statSessions').textContent = completedRituals.size + ' / 3';
+  const score = Math.round((litSenses.size / 15) * 60 + (completedRituals.size / 3) * 40);
+  document.getElementById('statScore').textContent = score + '%';
+  document.getElementById('statStreak').textContent = streak;
+}
+
+// TIMER
+function setTimerPhase(phase) {
+  resetTimer();
+  currentPhase = phase;
+  timerSeconds = phaseData[phase].seconds;
+  timerTotal = timerSeconds;
+  updateTimerDisplay();
+  document.getElementById('timerPhaseLabel').textContent = phaseData[phase].label;
+  document.querySelectorAll('.phase-dot').forEach(d => d.classList.remove('active'));
+  const dot = document.getElementById('dot-' + phase);
+  if (dot) dot.classList.add('active');
+}
+
+function toggleTimer() {
+  if (timerRunning) {
+    pauseTimer();
+  } else {
+    startTimer();
+  }
+}
+
+function startTimer() {
+  if (timerSeconds <= 0) { resetTimer(); return; }
+  timerRunning = true;
+  document.getElementById('timerStartBtn').textContent = 'PAUSE';
+  document.getElementById('timerInner').classList.add('pulsing');
+  timerInterval = setInterval(() => {
+    timerSeconds--;
+    updateTimerDisplay();
+    if (timerSeconds <= 0) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      document.getElementById('timerStartBtn').textContent = 'START';
+      document.getElementById('timerInner').classList.remove('pulsing');
+      document.getElementById('timerPhaseLabel').textContent = 'COMPLETE';
+      const dot = document.getElementById('dot-' + currentPhase);
+      if (dot) { dot.classList.remove('active'); dot.classList.add('done'); }
+      showToast('Phase complete -- ' + phaseData[currentPhase].label + ' done');
+    }
+  }, 1000);
+}
+
+function pauseTimer() {
+  timerRunning = false;
+  clearInterval(timerInterval);
+  document.getElementById('timerStartBtn').textContent = 'RESUME';
+  document.getElementById('timerInner').classList.remove('pulsing');
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerSeconds = 15 * 60;
+  timerTotal = 15 * 60;
+  document.getElementById('timerStartBtn').textContent = 'START';
+  document.getElementById('timerInner').classList.remove('pulsing');
+  document.getElementById('timerPhaseLabel').textContent = 'Ready';
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timerSeconds / 60);
+  const s = timerSeconds % 60;
+  document.getElementById('timerDisplay').textContent = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  const arc = document.getElementById('timerArc');
+  const pct = timerSeconds / timerTotal;
+  const circumference = 565.5;
+  arc.style.strokeDashoffset = circumference * (1 - pct);
+}
+
+// PROGRESS DOTS
+function buildProgressDots() {
+  const grid = document.getElementById('progressDots');
+  for (let i = 0; i < 28; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'prog-dot';
+    if (i < streak) dot.classList.add('done');
+    if (i === streak) dot.classList.add('today');
+    dot.textContent = i + 1;
+    grid.appendChild(dot);
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+}
+
+function fitWordmark() {
+  const el = document.querySelector('.hero-wordmark');
+  if (!el) return;
+  const container = el.closest('.hero');
+  if (!container) return;
+  const maxW = container.offsetWidth - 80;
+  let size = 10;
+  el.style.fontSize = size + 'px';
+  while (el.scrollWidth < maxW && size < 400) { size += 2; el.style.fontSize = size + 'px'; }
+  el.style.fontSize = (size - 2) + 'px';
+}
+
+function buildSenseBtnGrid() {
+  const grid = document.getElementById('senseBtnGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  SENSES.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sense-btn';
+    btn.id = 'sbtn-' + i;
+    btn.innerHTML = `<div class="sb-num">Sense ${s.num}</div><span class="sb-icon">${s.icon}</span><span class="sb-cat ${s.cat}">${s.cat}</span><span class="sb-name">${s.name}</span>`;
+    btn.onclick = () => openSenseModal(i);
+    grid.appendChild(btn);
+  });
+}
+
+function openSenseModal(i) {
+  const s = SENSES[i];
+  const isSci = currentMode === 'science';
+  document.getElementById('senseModalContent').innerHTML = `
+    <div class="sm-head">
+      <div class="sm-icon">${s.icon}</div>
+      <div class="sm-meta">
+        <div class="sm-num">Sense ${s.num} of 15</div>
+        <div class="sm-name">${s.name}</div>
+        <span class="sm-cat sm-cat-${s.cat}">${s.cat}</span>
+      </div>
+    </div>
+    <div class="sm-section-label ${isSci ? 'sci' : 'spi'}">${isSci ? 'Neuroscience Definition' : 'Wisdom Tradition'}</div>
+    <div class="sm-definition">${isSci ? s.science : s.spirit}</div>
+    <div class="sm-divider"></div>
+    <div class="sm-technique-box">
+      <div class="sm-technique-title ${isSci ? 'sci' : ''}">${isSci ? 'Scientific Practice' : 'Spiritual Practice'}</div>
+      <div class="sm-technique-text">${isSci ? s.sciTech : s.spiTech}</div>
+    </div>
+    <div class="sm-close-row">
+      <button type="button" class="sm-activate-btn" onclick="activateSenseFromModal(${i})">Activate This Sense</button>
+      <button type="button" class="sm-close-btn" onclick="closeSenseModal()">Close</button>
+    </div>
+  `;
+  document.getElementById('senseModalBackdrop').classList.add('open');
+}
+
+function activateSenseFromModal(i) {
+  litSenses.add(i);
+  const btn = document.getElementById('sbtn-' + i);
+  if (btn) btn.classList.add('lit');
+  updateStats();
+  closeSenseModal();
+  showToast('Sense ' + SENSES[i].num + ': ' + SENSES[i].name + ' activated');
+}
+
+function closeSenseModal() {
+  document.getElementById('senseModalBackdrop').classList.remove('open');
+}
+
+function buildCalendar() {
+  const grid = document.getElementById('calGrid');
+  const phases = document.getElementById('calPhaseLabels');
+  if (!grid) return;
+  grid.innerHTML = '';
+  const phaseMap = ['Foundation','Foundation','Foundation','Foundation','Foundation','Foundation','Foundation',
+    'Expansion','Expansion','Expansion','Expansion','Expansion','Expansion','Expansion',
+    'Integration','Integration','Integration','Integration','Integration','Integration','Integration',
+    'Mastery','Mastery','Mastery','Mastery','Mastery','Mastery','Mastery'];
+  for (let i = 0; i < 28; i++) {
+    const day = document.createElement('div');
+    day.className = 'cal-day';
+    if (i < streak) day.classList.add('done');
+    else if (i === streak) day.classList.add('today');
+    else day.classList.add('future');
+    day.innerHTML = `<div class="cal-day-num">${i + 1}</div><div class="cal-day-dot"></div>`;
+    if (i <= streak) day.onclick = () => showToast('Day ' + (i+1) + ' -- ' + phaseMap[i]);
+    grid.appendChild(day);
+  }
+  if (phases) {
+    phases.innerHTML = [
+      ['W1','Foundation'],['W2','Expansion'],['W3','Integration'],['W4','Mastery']
+    ].map(([w,p]) => `<div class="cal-phase-lbl"><strong>${w}</strong>${p}</div>`).join('');
+  }
+}
+
+// INIT
+fitWordmark();
+window.addEventListener('resize', fitWordmark);
+buildSenseBtnGrid();
+buildDetailGrid();
+buildCalendar();
+setMode('science');
+updateStats();
+updateTimerDisplay();
+</script>
+</body>
+</html>
